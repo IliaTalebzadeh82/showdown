@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Start Planning Poker for the team: reachable from other machines on the LAN.
+set -e
+cd "$(dirname "$0")/.."
+PORT="${PORT:-3000}"
+bin/rails db:prepare >/dev/null
+IP=$(hostname -I 2>/dev/null | awk '{print $1}')
+echo "♠ Planning Poker → http://localhost:${PORT}  (team: http://${IP:-<your-ip>}:${PORT})"
+exec bin/rails server -b 0.0.0.0 -p "$PORT"

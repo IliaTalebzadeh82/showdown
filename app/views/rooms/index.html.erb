@@ -1,0 +1,45 @@
+<main class="landing">
+  <header class="landing__hero">
+    <div class="logo-cards" aria-hidden="true">
+      <span class="mini-card">3</span><span class="mini-card">5</span><span class="mini-card">8</span>
+    </div>
+    <h1>Planning Poker</h1>
+    <p>Open a table, share the link in the call, estimate together.</p>
+  </header>
+
+  <section class="panel">
+    <h2>New table</h2>
+    <%= form_with model: @room, class: "form" do |f| %>
+      <% if @room.errors.any? %>
+        <p class="form__error"><%= @room.errors.full_messages.to_sentence %></p>
+      <% end %>
+      <label class="field">
+        <span>Name</span>
+        <%= f.text_field :name, required: true, maxlength: 60, autofocus: true, placeholder: "Sprint 42 planning" %>
+      </label>
+      <label class="field">
+        <span>Deck</span>
+        <%= f.select :deck, deck_options %>
+      </label>
+      <%= f.submit "Open table", class: "btn btn--primary btn--block" %>
+    <% end %>
+  </section>
+
+  <% if @rooms.any? %>
+    <section class="panel">
+      <h2>Recent tables</h2>
+      <ul class="room-list">
+        <% @rooms.each do |room| %>
+          <li>
+            <%= link_to room_path(room), class: "room-list__item" do %>
+              <span class="room-list__name"><%= room.name %></span>
+              <span class="room-list__meta">
+                <%= pluralize(room.participants.size, "seat") %> · round <%= room.round %> · <%= time_ago_in_words(room.updated_at) %> ago
+              </span>
+            <% end %>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</main>

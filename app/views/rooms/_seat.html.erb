@@ -1,0 +1,13 @@
+<% state = seat_card_state(@room, participant) %>
+<div class="seat <%= 'seat--me' if participant == current_participant %>">
+  <div class="card card--<%= state %>">
+    <% if state == "revealed" %><span><%= participant.vote %></span><% end %>
+  </div>
+  <div class="seat__name">
+    <%= participant.name %>
+    <% unless participant == current_participant %>
+      <%= button_to "×", room_participant_path(@room, participant), method: :delete, class: "seat__kick",
+            form: { data: { turbo_confirm: "Remove #{participant.name} from the table?" } }, title: "Remove seat" %>
+    <% end %>
+  </div>
+</div>

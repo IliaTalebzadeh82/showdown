@@ -1,0 +1,73 @@
+<% content_for :title, "#{@room.name} · Planning Poker" %>
+<%= turbo_refreshes_with method: :morph, scroll: :preserve %>
+<%= turbo_stream_from @room %>
+
+<% voters = @room.voters %>
+<% top, bottom = voters.each_slice((voters.size / 2.0).ceil.clamp(1..)).to_a %>
+
+<div class="room">
+  <header class="topbar">
+    <div class="topbar__title">
+      <%= link_to "♠", root_path, class: "topbar__home", title: "All tables" %>
+      <div>
+        <h1><%= @room.name %></h1>
+        <p>Round <%= @room.round %> · <%= @room.card_deck.name %></p>
+      </div>
+    </div>
+
+    <div class="topbar__actions">
+      <div class="invite" data-controller="clipboard">
+        <input type="text" readonly value="<%= invite_url(@room) %>" data-clipboard-target="source" aria-label="Invite link">
+        <button type="button" class="btn btn--ghost" data-action="clipboard#copy" data-clipboard-target="button">Copy link</button>
+      </div>
+
+      <%= form_with model: @room, class: "deck-form",
+            data: { controller: "autosubmit", turbo_confirm: "Switching decks clears this round's votes. Continue?" } do |f| %>
+        <%= f.select :deck, deck_options, {}, aria: { label: "Deck" },
+              data: { action: "autosubmit#submit" } %>
+      <% end %>
+
+      <div class="me">
+        <span class="avatar avatar--me"><%= current_participant.initials %></span>
+        <span class="me__name"><%= current_participant.name %></span>
+        <%= button_to current_participant.spectator? ? "Vote" : "Observe",
+              room_participant_path(@room, current_participant), method: :patch, class: "btn btn--ghost btn--sm",
+              title: current_participant.spectator? ? "Take a voting seat" : "Watch without voting" %>
+        <%= button_to "Leave", room_participant_path(@room, current_participant), method: :delete,
+              class: "btn btn--ghost btn--sm" %>
+      </div>
+    </div>
+  </header>
+
+  <section class="arena">
+    <div class="seats seats--top">
+      <%= render partial: "rooms/seat", collection: top, as: :participant %>
+    </div>
+
+    <div class="table <%= 'table--revealed' if @room.revealed? %>">
+      <%= render "rooms/table_center", room: @room, voters: voters %>
+    </div>
+
+    <div class="seats seats--bottom">
+      <%= render partial: "rooms/seat", collection: bottom, as: :participant %>
+    </div>
+
+    <% if @room.spectators.any? %>
+      <p class="spectators">
+        👀 Watching:
+        <% @room.spectators.each do |s| %>
+          <span class="chip"><%= s.name %>
+            <%= button_to "×", room_participant_path(@room, s), method: :delete, class: "chip__x",
+                  form: { data: { turbo_confirm: "Remove #{s.name} from the table?" } }, title: "Remove" %>
+          </span>
+        <% end %>
+      </p>
+    <% end %>
+  </section>
+
+  <% if @room.revealed? %>
+    <%= render "rooms/results", result: @room.result %>
+  <% end %>
+
+  <%= render "rooms/hand", room: @room, participant: current_participant unless current_participant.spectator? || @room.revealed? %>
+</div>

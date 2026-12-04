@@ -1,0 +1,35 @@
+<% content_for :title, "Join #{@room.name}" %>
+<% participant = @participant || Participant.new(name: cookies[:poker_name]) %>
+
+<main class="landing">
+  <header class="landing__hero">
+    <p class="eyebrow">You're invited to</p>
+    <h1><%= @room.name %></h1>
+    <% if @room.participants.any? %>
+      <p>Already seated: <%= @room.participants.map(&:name).to_sentence %></p>
+    <% else %>
+      <p>Nobody's here yet — you're first.</p>
+    <% end %>
+  </header>
+
+  <section class="panel">
+    <h2>Take a seat</h2>
+    <%= form_with model: participant, url: room_participants_path(@room), class: "form" do |f| %>
+      <% if participant.errors.any? %>
+        <p class="form__error"><%= participant.errors.full_messages.to_sentence %></p>
+      <% end %>
+      <label class="field">
+        <span>Your name</span>
+        <%= f.text_field :name, required: true, maxlength: 30, autofocus: true, placeholder: "e.g. Sam" %>
+      </label>
+      <label class="check">
+        <%= f.check_box :spectator %>
+        <span>Join as observer <small>(PO / scrum master — watch without voting)</small></span>
+      </label>
+      <%= f.submit "Join table", class: "btn btn--primary btn--block" %>
+      <p class="hint">Rejoining from another device? Use the same name to get your seat back.</p>
+    <% end %>
+  </section>
+
+  <p class="center"><%= link_to "← All tables", root_path, class: "link" %></p>
+</main>

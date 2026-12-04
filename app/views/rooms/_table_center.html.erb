@@ -1,0 +1,27 @@
+<% if voters.empty? %>
+  <p class="table__status">Waiting for voters to sit down…</p>
+<% elsif room.revealed? %>
+  <% result = room.result %>
+  <% if result.consensus? %>
+    <p class="table__big">🎉 <%= result.estimates.first %></p>
+    <p class="table__status">Consensus!</p>
+  <% elsif result.suggestion %>
+    <p class="table__big"><%= result.suggestion %></p>
+    <p class="table__status">suggested<%= " · avg #{result.average}" if result.average %></p>
+  <% else %>
+    <p class="table__status">No estimates this round 🤷</p>
+  <% end %>
+  <%= button_to "Start new round", new_round_room_path(room), class: "btn btn--primary" %>
+<% else %>
+  <p class="table__status">
+    <% if room.everyone_voted? %>
+      Everyone's in!
+    <% else %>
+      <%= room.voted_count %> / <%= voters.size %> voted
+    <% end %>
+  </p>
+  <div class="progress"><span style="width: <%= (100.0 * room.voted_count / voters.size).round %>%"></span></div>
+  <%= button_to "Reveal cards", reveal_room_path(room),
+        class: "btn #{room.everyone_voted? ? 'btn--primary btn--pulse' : 'btn--secondary'}",
+        disabled: room.voted_count.zero? %>
+<% end %>

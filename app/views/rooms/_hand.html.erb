@@ -1,0 +1,11 @@
+<footer class="hand">
+  <p class="hand__label">Pick your card (click again to take it back)</p>
+  <div class="hand__cards">
+    <% room.card_deck.cards.each do |card| %>
+      <%= button_to card, room_vote_path(room), method: :patch,
+            params: { vote: { card: card, round: room.round } },
+            class: "card card--pick #{'card--selected' if participant.vote == card}",
+            form_class: "hand__form" %>
+    <% end %>
+  </div>
+</footer>

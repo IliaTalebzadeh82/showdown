@@ -1,0 +1,25 @@
+<% if result.any? %>
+  <section class="results">
+    <div class="stats">
+      <% if result.average %>
+        <div class="stat"><span class="stat__label">Average</span><span class="stat__value"><%= result.average %></span></div>
+      <% end %>
+      <div class="stat"><span class="stat__label">Range</span><span class="stat__value"><%= [ result.min, result.max ].compact.uniq.join(" – ").presence || "—" %></span></div>
+      <div class="stat"><span class="stat__label">Votes</span><span class="stat__value"><%= result.votes.size %></span></div>
+    </div>
+
+    <ul class="bars">
+      <% result.distribution.each do |card, count| %>
+        <li class="bar">
+          <span class="bar__card"><%= card %></span>
+          <span class="bar__track"><span class="bar__fill" style="width: <%= (100.0 * count / result.max_count).round %>%"></span></span>
+          <span class="bar__count"><%= count %></span>
+        </li>
+      <% end %>
+    </ul>
+
+    <% unless result.consensus? %>
+      <p class="hint center">Not aligned? Let the lowest and highest voters explain, then start a new round and re-vote.</p>
+    <% end %>
+  </section>
+<% end %>
