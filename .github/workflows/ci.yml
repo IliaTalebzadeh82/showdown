@@ -9,10 +9,12 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
-          bundler-cache: true # reads .ruby-version
+          # Hosted runners only ship the latest patch of each series, so pin the series, not .ruby-version's patch.
+          ruby-version: "3.4"
+          bundler-cache: true
       - name: Run tests
         env:
           RAILS_ENV: test
@@ -21,9 +23,10 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - uses: ruby/setup-ruby@v1
         with:
+          ruby-version: "3.4"
           bundler-cache: true
       - name: RuboCop
         run: bin/rubocop -f github
