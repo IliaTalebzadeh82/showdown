@@ -1,0 +1,12 @@
+<% if room.timer_ends_at %>
+  <div class="timer" data-controller="timer" data-timer-remaining-value="<%= room.timer_remaining %>">
+    <span class="timer__display" data-timer-target="display"></span>
+    <% if can_control? %>
+      <%= button_to "+30s", room_timer_path(room), params: { seconds: 30 }, class: "timer__btn", title: "Add 30 seconds" %>
+      <%= button_to "■", room_timer_path(room), method: :delete, class: "timer__btn", title: "Stop timer" %>
+    <% end %>
+  </div>
+<% elsif can_control? %>
+  <%= button_to "⏱ 1:00", room_timer_path(room), params: { seconds: 60 }, class: "btn btn--ghost btn--sm timer-start",
+        title: "Start a 1-minute discussion timer (t)", data: { hotkey: "t" } %>
+<% end %>

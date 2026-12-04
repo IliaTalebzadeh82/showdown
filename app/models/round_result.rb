@@ -28,6 +28,13 @@ class RoundResult
     (estimates.sum { Deck.to_number(it) } / estimates.size).round(1)
   end
 
+  # The lowest and highest cards, when they're far enough apart to discuss
+  # (more than one step apart on the deck).
+  def outliers
+    return [] if min.nil? || deck.cards.index(max) - deck.cards.index(min) < 2
+    [ min, max ]
+  end
+
   def min = estimates.min_by { deck.cards.index(it) }
   def max = estimates.max_by { deck.cards.index(it) }
 

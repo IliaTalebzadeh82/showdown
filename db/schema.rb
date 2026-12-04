@@ -10,7 +10,20 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_12_03_000002) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_04_000001) do
+  create_table "estimates", force: :cascade do |t|
+    t.integer "room_id", null: false
+    t.string "story"
+    t.string "points", null: false
+    t.string "deck", null: false
+    t.json "votes", default: {}, null: false
+    t.integer "rounds", default: 1, null: false
+    t.boolean "consensus", default: false, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["room_id"], name: "index_estimates_on_room_id"
+  end
+
   create_table "participants", force: :cascade do |t|
     t.integer "room_id", null: false
     t.string "name", null: false
@@ -18,6 +31,8 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_000002) do
     t.boolean "spectator", default: false, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "avatar"
+    t.integer "online_count", default: 0, null: false
     t.index ["room_id", "name"], name: "index_participants_on_room_id_and_name", unique: true
     t.index ["room_id"], name: "index_participants_on_room_id"
   end
@@ -30,8 +45,15 @@ ActiveRecord::Schema[8.0].define(version: 2026_12_03_000002) do
     t.integer "round", default: 1, null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "story"
+    t.integer "voting_rounds", default: 1, null: false
+    t.datetime "timer_ends_at"
+    t.integer "facilitator_id"
+    t.index ["facilitator_id"], name: "index_rooms_on_facilitator_id"
     t.index ["slug"], name: "index_rooms_on_slug", unique: true
   end
 
+  add_foreign_key "estimates", "rooms", on_delete: :cascade
   add_foreign_key "participants", "rooms", on_delete: :cascade
+  add_foreign_key "rooms", "participants", column: "facilitator_id", on_delete: :nullify
 end

@@ -37,6 +37,12 @@ class RoundResultTest < ActiveSupport::TestCase
     assert_equal [ "2", "8" ], [ result.min, result.max ]
   end
 
+  test "outliers are the extremes when they're more than one card apart" do
+    assert_equal %w[2 13], RoundResult.new(%w[2 5 13], FIB).outliers
+    assert_empty RoundResult.new(%w[3 5], FIB).outliers
+    assert_empty RoundResult.new(%w[5 5], FIB).outliers
+  end
+
   test "only special cards gives no suggestion" do
     assert_nil RoundResult.new(%w[? ☕], FIB).suggestion
   end

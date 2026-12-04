@@ -1,0 +1,35 @@
+<aside class="history">
+  <header class="history__header">
+    <h2>Session</h2>
+    <span class="history__total">
+      <%= pluralize(room.estimates.size, "story") %><% if room.card_deck.numeric? %> · <strong><%= room.total_points %></strong> pts<% end %>
+    </span>
+  </header>
+
+  <% if room.estimates.any? %>
+    <ol class="history__list">
+      <% room.estimates.each do |estimate| %>
+        <li class="history__item">
+          <span class="history__points"><%= estimate.points %></span>
+          <span class="history__story">
+            <%= estimate.story.presence || "Untitled story" %>
+            <small><%= estimate.consensus? ? "🎉 consensus" : "#{estimate.votes.size} votes" %><%= " · #{estimate.rounds} rounds" if estimate.rounds > 1 %></small>
+          </span>
+          <% if can_control? %>
+            <%= button_to "×", room_estimate_path(room, estimate), method: :delete, class: "history__x",
+                  form: { data: { turbo_confirm: "Remove this story from the history?" } }, title: "Remove" %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+
+    <div data-controller="clipboard">
+      <textarea class="visually-hidden" readonly data-clipboard-target="source" aria-hidden="true" tabindex="-1"><%= room.history_markdown %></textarea>
+      <button type="button" class="btn btn--ghost btn--block" data-action="clipboard#copy" data-clipboard-target="button">Copy as markdown</button>
+    </div>
+  <% else %>
+    <p class="history__empty">Finished stories land here. After a reveal, pick the final estimate and hit <strong>Save & next story</strong>.</p>
+  <% end %>
+
+  <%= link_to "📊 Team stats & badges →", stats_path, class: "link history__stats" %>
+</aside>

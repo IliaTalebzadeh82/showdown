@@ -1,27 +1,46 @@
 <% if voters.empty? %>
   <p class="table__status">Waiting for voters to sit down…</p>
+
 <% elsif room.revealed? %>
-  <% result = room.result %>
-  <% if result.consensus? %>
-    <p class="table__big">🎉 <%= result.estimates.first %></p>
-    <p class="table__status">Consensus!</p>
-  <% elsif result.suggestion %>
-    <p class="table__big"><%= result.suggestion %></p>
-    <p class="table__status">suggested<%= " · avg #{result.average}" if result.average %></p>
+  <div class="table__result">
+    <% if result.consensus? %>
+      <p class="table__big">🎉 <%= result.estimates.first %></p>
+      <p class="table__status">Consensus!</p>
+    <% elsif result.suggestion %>
+      <p class="table__big"><%= result.suggestion %></p>
+      <p class="table__status">suggested<%= " · avg #{result.average}" if result.average %></p>
+    <% else %>
+      <p class="table__status">No estimates this round 🤷</p>
+    <% end %>
+  </div>
+
+  <% if can_control? %>
+    <div class="table__actions">
+      <%= form_with url: next_story_room_path(room), class: "final-form" do |f| %>
+        <%= f.select :points, final_points_options(room, result), {}, aria: { label: "Final estimate" } %>
+        <%= f.button "Save & next story", class: "btn btn--primary", data: { hotkey: "n" } %>
+      <% end %>
+      <%= button_to "↻ Re-vote", revote_room_path(room), class: "btn btn--secondary", data: { hotkey: "v" } %>
+    </div>
   <% else %>
-    <p class="table__status">No estimates this round 🤷</p>
+    <p class="table__hint">👑 <%= room.facilitator.name %> picks the final estimate…</p>
   <% end %>
-  <%= button_to "Start new round", new_round_room_path(room), class: "btn btn--primary" %>
+
 <% else %>
   <p class="table__status">
-    <% if room.everyone_voted? %>
-      Everyone's in!
-    <% else %>
-      <%= room.voted_count %> / <%= voters.size %> voted
-    <% end %>
+    <%= room.everyone_voted? ? "Everyone's in!" : "#{room.voted_count} / #{voters.size} voted" %>
+    <% if room.voting_rounds > 1 %><span class="table__round">· round <%= room.voting_rounds %> on this story</span><% end %>
   </p>
   <div class="progress"><span style="width: <%= (100.0 * room.voted_count / voters.size).round %>%"></span></div>
-  <%= button_to "Reveal cards", reveal_room_path(room),
-        class: "btn #{room.everyone_voted? ? 'btn--primary btn--pulse' : 'btn--secondary'}",
-        disabled: room.voted_count.zero? %>
+
+  <div class="table__actions">
+    <% if can_control? %>
+      <%= button_to "Reveal cards", reveal_room_path(room),
+            class: "btn #{room.everyone_voted? ? 'btn--primary btn--pulse' : 'btn--secondary'}",
+            disabled: room.voted_count.zero?, data: { hotkey: "r" } %>
+    <% else %>
+      <p class="table__hint">👑 <%= room.facilitator.name %> will reveal…</p>
+    <% end %>
+    <%= render "rooms/timer", room: room %>
+  </div>
 <% end %>

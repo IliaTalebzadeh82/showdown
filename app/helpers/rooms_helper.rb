@@ -21,4 +21,10 @@ module RoomsHelper
   def deck_options
     Deck.all.map { [ "#{it.name}  (#{it.estimate_cards.first(5).join(' ')}…)", it.key ] }
   end
+
+  # Final-estimate choices after a reveal: every estimate card, plus "don't record".
+  def final_points_options(room, result)
+    options_for_select(room.card_deck.estimate_cards, result.suggestion) +
+      tag.option("Don't record", value: "")
+  end
 end

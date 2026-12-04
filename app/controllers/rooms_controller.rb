@@ -1,7 +1,7 @@
 class RoomsController < ApplicationController
   include RoomScoped
   skip_before_action :set_room, only: %i[index create]
-  before_action :require_participant, only: %i[update reveal new_round]
+  before_action :require_participant, :require_control, only: %i[update reveal revote next_story]
 
   def index
     @rooms = recent_rooms
@@ -20,18 +20,18 @@ class RoomsController < ApplicationController
   end
 
   def show
-    render "participants/new" unless current_participant
+    return render "participants/new" unless current_participant
+    @result = @room.result if @room.revealed?
   end
 
-  # Only the deck is changeable from inside the room.
+  # From inside the room you can change the deck or the story label.
   def update
-    if @room.change_deck!(params.expect(room: [ :deck ])[:deck])
-      back_to_room
-    else
-      back_to_room(alert: "Unknown deck.")
-    end
-  rescue ActiveRecord::RecordInvalid
-    back_to_room(alert: "Unknown deck.")
+    attrs = params.expect(room: %i[deck story])
+    @room.change_deck!(attrs[:deck]) if attrs.key?(:deck)
+    @room.update!(story: attrs[:story]) if attrs.key?(:story)
+    back_to_room
+  rescue ActiveRecord::RecordInvalid => e
+    back_to_room(alert: e.record.errors.full_messages.to_sentence)
   end
 
   def reveal
@@ -39,9 +39,17 @@ class RoomsController < ApplicationController
     back_to_room
   end
 
-  def new_round
-    @room.new_round!
+  def revote
+    @room.revote!
     back_to_room
+  end
+
+  # params[:points] blank = move on without recording.
+  def next_story
+    @room.next_story!(params[:points])
+    back_to_room
+  rescue ActiveRecord::RecordInvalid
+    back_to_room(alert: "Pick a card from this deck as the final estimate.")
   end
 
   private

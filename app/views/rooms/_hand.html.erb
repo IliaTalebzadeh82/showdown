@@ -1,11 +1,13 @@
 <footer class="hand">
-  <p class="hand__label">Pick your card (click again to take it back)</p>
+  <p class="hand__label">
+    Pick your card <span class="hand__keys">· or type it: <kbd>1</kbd><kbd>3</kbd> <kbd>.</kbd>=½ <kbd>c</kbd>=☕ · <kbd>r</kbd> reveal · <kbd>t</kbd> timer</span>
+  </p>
   <div class="hand__cards">
     <% room.card_deck.cards.each do |card| %>
       <%= button_to card, room_vote_path(room), method: :patch,
             params: { vote: { card: card, round: room.round } },
             class: "card card--pick #{'card--selected' if participant.vote == card}",
-            form_class: "hand__form" %>
+            form_class: "hand__form", data: { card: card, action: "sound#pop" } %>
     <% end %>
   </div>
 </footer>

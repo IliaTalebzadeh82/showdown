@@ -1,0 +1,12 @@
+<p class="spectators">
+  👀 Watching:
+  <% room.spectators.each do |s| %>
+    <span class="chip <%= 'chip--away' unless s.online? || s == current_participant %>" data-seat-id="<%= s.id %>">
+      <%= s.avatar %> <%= "👑 " if s.facilitator? %><%= s.name %>
+      <% if s != current_participant && can_control? %>
+        <%= button_to "×", room_participant_path(room, s), method: :delete, class: "chip__x",
+              form: { data: { turbo_confirm: "Remove #{s.name} from the table?" } }, title: "Remove" %>
+      <% end %>
+    </span>
+  <% end %>
+</p>

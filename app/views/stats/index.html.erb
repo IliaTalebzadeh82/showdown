@@ -1,0 +1,63 @@
+<% content_for :title, "Team stats · Planning Poker" %>
+
+<main class="landing landing--wide">
+  <header class="landing__hero">
+    <p class="eyebrow">Hall of fame</p>
+    <h1>Team stats</h1>
+    <p>Across every story saved with “Save & next story”, matched by name.</p>
+  </header>
+
+  <% if @stats.any? %>
+    <section class="stat-tiles">
+      <div class="tile"><span class="tile__value"><%= @stats.stories %></span><span class="tile__label">stories estimated</span></div>
+      <div class="tile"><span class="tile__value"><%= @stats.first_round_rate %></span><span class="tile__label">settled in round 1</span></div>
+      <div class="tile"><span class="tile__value"><%= @stats.consensus_rate %></span><span class="tile__label">full consensus</span></div>
+      <div class="tile"><span class="tile__value"><%= @stats.average_rounds %></span><span class="tile__label">rounds per story</span></div>
+      <div class="tile"><span class="tile__value"><%= @stats.favourite_card || "—" %></span><span class="tile__label">favourite card</span></div>
+    </section>
+
+    <% if (badges = @stats.badges).any? %>
+      <section class="badges">
+        <% badges.each do |badge| %>
+          <article class="badge-card">
+            <span class="badge-card__emoji"><%= badge.emoji %></span>
+            <div>
+              <p class="badge-card__title"><%= badge.title %></p>
+              <p class="badge-card__name"><%= badge.name %></p>
+              <p class="badge-card__detail"><%= badge.detail %></p>
+            </div>
+          </article>
+        <% end %>
+      </section>
+    <% else %>
+      <p class="hint center">Badges appear once people have voted on at least <%= TeamStats::MIN_VOTES %> saved stories.</p>
+    <% end %>
+
+    <section class="panel">
+      <h2>Players</h2>
+      <table class="players">
+        <thead>
+          <tr><th>Name</th><th>Votes</th><th title="Vote matched the final estimate">Spot on</th><th title="Cards above (+) or below (−) the final, on average">Bias</th><th>☕</th><th>?</th></tr>
+        </thead>
+        <tbody>
+          <% @stats.players.each do |p| %>
+            <tr>
+              <td><%= p.name %></td>
+              <td><%= p.votes %></td>
+              <td><%= @stats.pct(p.hit_rate) %></td>
+              <td class="<%= 'up' if p.bias > 0.25 %> <%= 'down' if p.bias < -0.25 %>"><%= format("%+.1f", p.bias) %></td>
+              <td><%= p.coffees %></td>
+              <td><%= p.questions %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </section>
+  <% else %>
+    <section class="panel center">
+      <p>No saved stories yet. After a reveal, pick the final estimate and hit <strong>Save & next story</strong>; stats build up from there.</p>
+    </section>
+  <% end %>
+
+  <p class="center"><%= link_to "← All tables", root_path, class: "link" %></p>
+</main>

@@ -1,0 +1,11 @@
+<div class="story">
+  <% if can_control? && !room.revealed? %>
+    <%= form_with model: room, class: "story__form", data: { controller: "autosubmit" } do |f| %>
+      <span class="story__label">Estimating</span>
+      <%= f.text_field :story, maxlength: 120, autocomplete: "off", placeholder: "Story name or ticket (optional)",
+            data: { action: "change->autosubmit#submit keydown.enter->autosubmit#commit" }, aria: { label: "Story" } %>
+    <% end %>
+  <% elsif room.story.present? %>
+    <p class="story__text"><span class="story__label">Estimating</span> <%= room.story %></p>
+  <% end %>
+</div>

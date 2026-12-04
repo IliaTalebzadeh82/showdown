@@ -1,0 +1,60 @@
+<header class="topbar">
+  <div class="topbar__title">
+    <%= link_to "♠", root_path, class: "topbar__home", title: "All tables" %>
+    <div>
+      <h1><%= room.name %></h1>
+      <p>Round <%= room.round %> · <%= room.card_deck.name %></p>
+    </div>
+  </div>
+
+  <div class="topbar__actions">
+    <div class="invite" data-controller="clipboard">
+      <input type="text" readonly value="<%= invite_url(room) %>" data-clipboard-target="source" aria-label="Invite link">
+      <button type="button" class="btn btn--ghost" data-action="clipboard#copy" data-clipboard-target="button">Copy link</button>
+    </div>
+
+    <% if can_control? %>
+      <%= form_with model: room, class: "deck-form",
+            data: { controller: "autosubmit", turbo_confirm: "Switching decks clears this round's votes. Continue?" } do |f| %>
+        <%= f.select :deck, deck_options, {}, aria: { label: "Deck" }, data: { action: "autosubmit#submit" } %>
+      <% end %>
+    <% end %>
+
+    <% if !room.locked? %>
+      <%= button_to "🔓 Lock", room_facilitator_path(room), class: "btn btn--ghost btn--sm",
+            title: "Become facilitator: only you can reveal, reset, change deck or run the timer" %>
+    <% elsif current_participant.facilitator? %>
+      <%= button_to "👑 Unlock", room_facilitator_path(room), method: :delete, class: "btn btn--ghost btn--sm btn--active",
+            title: "You're the facilitator. Unlock to let anyone run the round." %>
+    <% else %>
+      <span class="badge" title="Only the facilitator runs the round">🔒 👑 <%= room.facilitator.name %></span>
+    <% end %>
+
+    <button type="button" class="btn btn--ghost btn--sm btn--icon" data-action="sound#toggle" title="Sound on/off">
+      <span class="icon-sound-on">🔊</span><span class="icon-sound-off">🔇</span>
+    </button>
+
+    <%= link_to "📊", stats_path, class: "btn btn--ghost btn--sm btn--icon", title: "Team stats" %>
+
+    <div class="me">
+      <details class="avatar-picker">
+        <summary class="avatar avatar--me" title="Change avatar"><%= current_participant.avatar %></summary>
+        <div class="avatar-picker__menu">
+          <% Participant::AVATARS.each do |avatar| %>
+            <%= button_to avatar, room_participant_path(room, current_participant), method: :patch,
+                  params: { participant: { avatar: avatar } },
+                  class: "avatar-picker__option #{'avatar-picker__option--current' if avatar == current_participant.avatar}" %>
+          <% end %>
+        </div>
+      </details>
+      <span class="me__name"><%= current_participant.name %></span>
+      <%= button_to current_participant.spectator? ? "Vote" : "Observe",
+            room_participant_path(room, current_participant), method: :patch,
+            params: { participant: { spectator: !current_participant.spectator? } },
+            class: "btn btn--ghost btn--sm",
+            title: current_participant.spectator? ? "Take a voting seat" : "Watch without voting" %>
+      <%= button_to "Leave", room_participant_path(room, current_participant), method: :delete,
+            class: "btn btn--ghost btn--sm" %>
+    </div>
+  </div>
+</header>

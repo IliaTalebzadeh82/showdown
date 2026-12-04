@@ -1,12 +1,13 @@
 <% content_for :title, "Join #{@room.name}" %>
 <% participant = @participant || Participant.new(name: cookies[:poker_name]) %>
+<% chosen = participant.avatar || cookies[:poker_avatar].presence_in(Participant::AVATARS) || Participant::AVATARS.sample %>
 
 <main class="landing">
   <header class="landing__hero">
     <p class="eyebrow">You're invited to</p>
     <h1><%= @room.name %></h1>
     <% if @room.participants.any? %>
-      <p>Already seated: <%= @room.participants.map(&:name).to_sentence %></p>
+      <p>Already seated: <%= @room.participants.map { "#{it.avatar} #{it.name}" }.to_sentence %></p>
     <% else %>
       <p>Nobody's here yet — you're first.</p>
     <% end %>
@@ -22,9 +23,20 @@
         <span>Your name</span>
         <%= f.text_field :name, required: true, maxlength: 30, autofocus: true, placeholder: "e.g. Sam" %>
       </label>
+
+      <fieldset class="field avatar-grid">
+        <legend>Your avatar</legend>
+        <% Participant::AVATARS.each do |avatar| %>
+          <label class="avatar-grid__option">
+            <%= f.radio_button :avatar, avatar, checked: avatar == chosen %>
+            <span><%= avatar %></span>
+          </label>
+        <% end %>
+      </fieldset>
+
       <label class="check">
         <%= f.check_box :spectator %>
-        <span>Join as observer <small>(PO / scrum master — watch without voting)</small></span>
+        <span>Join as observer <small>(PO / scrum master: watch without voting)</small></span>
       </label>
       <%= f.submit "Join table", class: "btn btn--primary btn--block" %>
       <p class="hint">Rejoining from another device? Use the same name to get your seat back.</p>
