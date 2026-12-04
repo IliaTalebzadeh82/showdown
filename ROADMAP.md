@@ -1,6 +1,6 @@
 # Roadmap
 
-A rough list of where Planning Poker could go next. Nothing here is promised. If you'd like to work on something, open an issue first so we can agree on the approach.
+A rough list of where Showdown could go next. Nothing here is promised. If you'd like to work on something, open an issue first so we can agree on the approach.
 
 ## Next up
 

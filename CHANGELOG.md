@@ -17,4 +17,4 @@ First public release.
 - Re-vote, or "Save & next story" with a final estimate. Session history with the sprint total and a markdown export.
 - Team stats page with badges.
 - Presence ("away" seats), facilitator lock, discussion timer, keyboard shortcuts, sound effects, and emoji throwing.
-- `bin/poker` launcher that serves the app on the local network.
+- `bin/showdown` launcher that serves the app on the local network.

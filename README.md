@@ -1,6 +1,6 @@
-# ♠ Planning Poker
+# ♠ Showdown
 
-**A self-hosted planning poker app for sprint planning.** One person runs it on their laptop, the team opens a link, and you estimate stories together in real time: hidden cards, a 3‑2‑1 reveal, the outliers explain, and you move on.
+**Self-hosted planning poker for dev teams.** One person runs it on their laptop, the team opens a link, and you estimate stories together in real time: hidden cards, a 3‑2‑1 reveal, the outliers explain, and you move on.
 
 No accounts, no SaaS, no tracking. It's a small Rails app you can read in an afternoon.
 
@@ -30,16 +30,16 @@ No accounts, no SaaS, no tracking. It's a small Rails app you can read in an aft
 Requirements: **Ruby 3.4** and SQLite. No Node.js, Redis or other services are needed.
 
 ```bash
-git clone <this repo> planning_poker && cd planning_poker
+git clone <this repo> showdown && cd showdown
 bundle install
-bin/poker
+bin/showdown
 ```
 
-`bin/poker` prepares the database and starts the server on `0.0.0.0:3000`. It also prints the address teammates on your network should open. Use `PORT=4000 bin/poker` for another port.
+`bin/showdown` prepares the database and starts the server on `0.0.0.0:3000`. It also prints the address teammates on your network should open. Use `PORT=4000 bin/showdown` for another port.
 
 Open it, create a table, click **Copy link** and paste the link into your meeting chat. If you opened the app on `localhost`, the copied link already uses your machine's LAN address.
 
-> **Heads-up:** Planning Poker is built for a trusted local network (an office or a VPN). There are no accounts, and anyone with the link can join a table. Don't expose it to the internet. See [SECURITY.md](SECURITY.md).
+> **Heads-up:** Showdown is built for a trusted local network (an office or a VPN). There are no accounts, and anyone with the link can join a table. Don't expose it to the internet. See [SECURITY.md](SECURITY.md).
 
 ## How a round works
 

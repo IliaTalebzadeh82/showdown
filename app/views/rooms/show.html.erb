@@ -1,4 +1,4 @@
-<% content_for :title, "#{@room.name} · Planning Poker" %>
+<% content_for :title, "#{@room.name} · Showdown" %>
 <%= turbo_refreshes_with method: :morph, scroll: :preserve %>
 <%= turbo_stream_from @room %>
 

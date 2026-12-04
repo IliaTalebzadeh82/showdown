@@ -2,7 +2,7 @@
 
 ## Intended deployment
 
-Planning Poker is designed to run **inside a trusted network**, such as an office LAN or a team VPN, for the length of a meeting. By design:
+Showdown is designed to run **inside a trusted network**, such as an office LAN or a team VPN, for the length of a meeting. By design:
 
 - There are **no user accounts or passwords**. Anyone who can reach the server and has a table link can join that table, and the home page lists recent tables.
 - When a table isn't locked, **anyone at it can reveal, reset or remove seats**. The facilitator lock is a coordination tool, not access control.

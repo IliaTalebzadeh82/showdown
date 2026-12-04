@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for wanting to help! Planning Poker is deliberately small and readable, and contributions that keep it that way are the most welcome.
+Thanks for wanting to help! Showdown is deliberately small and readable, and contributions that keep it that way are the most welcome.
 
 ## Ground rules
 
@@ -14,7 +14,7 @@ Thanks for wanting to help! Planning Poker is deliberately small and readable, a
 ```bash
 bundle install
 bin/rails db:prepare
-bin/rails server          # or bin/poker to listen on your LAN
+bin/rails server          # or bin/showdown to listen on your LAN
 ```
 
 To try the real-time features, open the same table in two browsers, or in a normal and a private window, so each one gets its own seat.
