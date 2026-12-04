@@ -26,3 +26,7 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+# Rails encrypted credentials are per-deployment (the app doesn't need them in development).
+/config/credentials.yml.enc
+/config/credentials/*.key

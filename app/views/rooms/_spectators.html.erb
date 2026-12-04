@@ -1,4 +1,4 @@
-<p class="spectators">
+<div class="spectators">
   👀 Watching:
   <% room.spectators.each do |s| %>
     <span class="chip <%= 'chip--away' unless s.online? || s == current_participant %>" data-seat-id="<%= s.id %>">
@@ -9,4 +9,4 @@
       <% end %>
     </span>
   <% end %>
-</p>
+</div>

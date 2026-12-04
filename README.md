@@ -1,64 +1,101 @@
 # ♠ Planning Poker
 
-A small planning poker app for estimating stories in sprint planning.
-Runs on one laptop, and the team joins over the office network. There is no Jira or Plane
-integration: you say which story you're estimating out loud in the meeting.
+**A self-hosted planning poker app for sprint planning.** One person runs it on their laptop, the team opens a link, and you estimate stories together in real time: hidden cards, a 3‑2‑1 reveal, the outliers explain, and you move on.
 
-## Run it
+No accounts, no SaaS, no tracking. It's a small Rails app you can read in an afternoon.
 
-```bash
-bundle install      # first time only
-bin/poker           # prepares the DB and starts the server on 0.0.0.0:3000
-```
-
-Open the printed URL, create a table, and paste the **Copy link** URL into the meeting chat.
-When the app is opened on `localhost`, the link already uses this machine's LAN IP.
-Use `PORT=4000 bin/poker` to run it on another port.
-
-## How a round works
-
-1. Everyone opens the link, picks an avatar and takes a seat. There is no seat limit. Tick **observer** for a PO or scrum master who shouldn't vote.
-2. Optionally type the story name in the **Estimating** field above the table.
-3. Everyone picks a card, either by clicking or by typing it. Others see only a face-down card. Click your card again to take your vote back.
-4. Anyone clicks **Reveal cards** (or presses `r`). There is a 3-2-1 countdown, the cards flip one by one, and confetti falls if everyone agreed.
-5. If the votes are far apart, the lowest and highest cards get a 🔥, so those two explain first. Then **↻ Re-vote**, or pick the final estimate and **Save & next story**.
+![Voting in progress](docs/screenshots/voting.png)
 
 ## Features
 
-- **Session history** (right sidebar): every saved story with its points and number of rounds, the sprint total, and **Copy as markdown** to paste into Jira or Plane by hand.
-- **Team stats** (`/stats`, 📊): a hall of fame across all sessions, matched by name. 🔮 Oracle, 🌧️ Pessimist, ☀️ Optimist, ☕ Coffee Addict, ❓ Skeptic and 🥊 Toughest story, plus a per-player table.
-- **Away seats:** close the tab and your seat turns grey. Away voters don't hold up "Everyone's in!".
-- **Discussion timer:** ⏱ 1:00 starts it, +30s extends it, ■ stops it. It beeps at zero.
-- **Facilitator lock:** 🔓 Lock makes you 👑 facilitator. Only you can then reveal, save or re-vote, change the deck, run the timer or remove seats. It's released when you unlock or leave.
-- **Throw things:** hover a teammate's seat and throw 🍅 🎯 ❤️ 🧻 at them. Every screen sees it.
-- **Sounds:** synthesized, no files. The 🔊 button mutes them per browser.
-- **Lost your seat?** Join again with the same name.
+- **Live table for any team size:** everyone sees votes land (face-down) and the reveal at the same moment. There's no seat limit.
+- **Reveal with a 3‑2‑1 countdown:** cards flip one by one. Confetti when everyone agrees, and 🔥 on the lowest and highest cards when they're far apart, so those two explain first.
+- **Suggested estimate:** the deck card nearest the average, plus the range and a vote distribution chart.
+- **Re-vote or "Save & next story":** each story's final points go into the **session history**, with the sprint total and a **copy as markdown** export.
+- **Team stats & badges** across sessions: 🔮 Oracle, 🌧️ Pessimist, ☀️ Optimist, ☕ Coffee Addict, ❓ Skeptic, 🥊 Toughest story.
+- **Presence:** close the tab and your seat goes grey ("away"), and stops holding up the round.
+- **Facilitator lock:** 👑 one person runs reveal, re-vote, deck and timer. Everyone else just votes.
+- **Discussion timer** that every screen counts down together.
+- **Keyboard play:** type `1` `3` to play 13, `r` to reveal, `n` for the next story.
+- **Throw 🍅 at teammates** who haven't voted yet. Everyone sees it fly.
+- **Decks:** Fibonacci, T-shirt sizes and powers of 2. `?` and ☕ are never averaged.
+- Observers (PO / scrum master), emoji avatars, synthesized sound effects with a mute button, and seat recovery by rejoining with the same name.
+
+| Reveal | Team stats |
+| --- | --- |
+| ![Cards revealed](docs/screenshots/revealed.png) | ![Team stats](docs/screenshots/stats.png) |
+
+## Quick start
+
+Requirements: **Ruby 3.4** and SQLite. No Node.js, Redis or other services are needed.
+
+```bash
+git clone <this repo> planning_poker && cd planning_poker
+bundle install
+bin/poker
+```
+
+`bin/poker` prepares the database and starts the server on `0.0.0.0:3000`. It also prints the address teammates on your network should open. Use `PORT=4000 bin/poker` for another port.
+
+Open it, create a table, click **Copy link** and paste the link into your meeting chat. If you opened the app on `localhost`, the copied link already uses your machine's LAN address.
+
+> **Heads-up:** Planning Poker is built for a trusted local network (an office or a VPN). There are no accounts, and anyone with the link can join a table. Don't expose it to the internet. See [SECURITY.md](SECURITY.md).
+
+## How a round works
+
+1. Everyone opens the link, picks a name and avatar, and takes a seat. Tick **observer** to watch without voting.
+2. Say the story out loud, or type it into the **Estimating** field above the table.
+3. Everyone plays a card. Others only see that you've voted. Click your card again to take your vote back.
+4. **Reveal cards** (`r`). After the countdown you get the suggestion, average, range and distribution.
+5. Not aligned? The 🔥 outliers explain, then **↻ Re-vote** (`v`). Aligned? Confirm the final points and **Save & next story** (`n`).
 
 ### Keyboard
 
 | Key | Action |
 | --- | --- |
-| `0`–`9` (`1` `3` → 13), `xs` `m` `xl`… | play that card |
-| `.` or `h` / `c` / `?` | ½ / ☕ / ? |
+| `0`–`9`, e.g. `1` `3` → 13; `xs` `m` `xl`… | play that card |
+| `.` or `h` · `c` · `?` | ½ · ☕ · ? |
 | `r` | reveal |
-| `n` | save & next story |
 | `v` | re-vote |
-| `t` | start timer |
+| `n` | save & next story |
+| `t` | start the 1-minute timer |
 
-## Code map
+## How it works
+
+A Rails 8 app with Hotwire and no JavaScript build step.
+
+- **Real-time:** every change to a room broadcasts a [Turbo morph refresh](https://turbo.hotwired.dev/handbook/page_refreshes) over Action Cable. Each browser re-renders *its own* view of the room, so other people's votes never reach your browser until the reveal.
+- **Presence and tosses** use one small Action Cable channel (`RoomChannel`) that shares Turbo's WebSocket.
+- **Identity** is a signed cookie per room that remembers your seat. There are no accounts.
+- **Storage** is SQLite.
 
 | Part | Where |
 | --- | --- |
-| Decks, scoring (average, suggestion, consensus, outliers) | `app/models/deck.rb`, `app/models/round_result.rb` |
-| Room state (reveal / re-vote / next story / deck / timer / lock) | `app/models/room.rb` |
+| Decks and scoring (average, suggestion, consensus, outliers) | `app/models/deck.rb`, `app/models/round_result.rb` |
+| Room state (reveal, re-vote, next story, deck, timer, lock) | `app/models/room.rb` |
 | Seats, votes, presence | `app/models/participant.rb` |
-| History & stats | `app/models/estimate.rb`, `app/models/team_stats.rb` |
-| Presence + throws (websocket) | `app/channels/room_channel.rb`, `app/javascript/controllers/room_controller.js` |
-| Countdown, confetti, hotkeys, timer, sounds | `app/javascript/controllers/*`, `app/javascript/lib/sounds.js` |
-| "Which seat is mine" (signed cookie per room) | `app/controllers/concerns/room_scoped.rb` |
-| UI | `app/views/rooms/*`, `app/assets/stylesheets/application.css` |
+| History and stats | `app/models/estimate.rb`, `app/models/team_stats.rb` |
+| WebSocket channel | `app/channels/room_channel.rb` |
+| Countdown, confetti, hotkeys, timer, sounds | `app/javascript/controllers/`, `app/javascript/lib/sounds.js` |
+| Styles (plain CSS) | `app/assets/stylesheets/application.css` |
 
-Tests: `bin/rails test`.
+## Development
 
-Note: this runs in development mode on purpose (SQLite, in-process Action Cable, any host allowed).
-That is fine for a trusted local network, but don't expose it to the internet.
+```bash
+bin/rails test     # unit, integration and channel tests
+bin/rubocop        # style (rubocop-rails-omakase)
+```
+
+The app intentionally runs in the `development` environment, even for real use. That gives a single process, the in-process Action Cable adapter, and any host allowed on the LAN. If you want to run it in `production` mode, configure Action Cable (`config/cable.yml`), allowed hosts and `SECRET_KEY_BASE` yourself.
+
+## Roadmap
+
+The next big item is **importing stories from Jira, Plane and other trackers**: see a ticket's title, description and link on the table, and optionally write the points back. The design is in [docs/integrations.md](docs/integrations.md), and the wider list is in [ROADMAP.md](ROADMAP.md). Contributions are very welcome.
+
+## Contributing
+
+Bug reports, ideas and pull requests are welcome. Please read [CONTRIBUTING.md](CONTRIBUTING.md) and our [Code of Conduct](CODE_OF_CONDUCT.md).
+
+## License
+
+[MIT](LICENSE)
