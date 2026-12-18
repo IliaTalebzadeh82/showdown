@@ -4,7 +4,7 @@ source "https://rubygems.org"
 gem "rails", "~> 8.0.2"
 # The modern asset pipeline for Rails [https://github.com/rails/propshaft]
 # json 3.x breaks ActiveSupport 8.0 JSON encoding (unknown keyword: quirks_mode)
-gem "json", "< 3"
+gem "json", "< 4"
 gem "propshaft"
 # Use sqlite3 as the database for Active Record
 gem "sqlite3", ">= 2.1"
